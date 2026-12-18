@@ -3,13 +3,13 @@
 **Vokabeltrainer für die Pflegeausbildung — Latein, Griechisch und klinische Begriffe als Karteibox**
 
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE) [![Inhalte: CC BY-SA 4.0](https://img.shields.io/badge/Inhalte-CC%20BY--SA%204.0-blue.svg)](LICENSE-CONTENT.md)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-blue)](https://florianloyns.github.io/pflegelatein/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-blue)](https://florianloyns.com/pflegelatein/)
 ![Keine Abhängigkeiten](https://img.shields.io/badge/Abh%C3%A4ngigkeiten-keine-brightgreen)
 ![PWA](https://img.shields.io/badge/PWA-offline--f%C3%A4hig-teal)
 
 Eine browser-basierte Karteibox für Pflege-Azubis: Lateinische und griechische Fachbegriffe aus der Anatomie, Pathologie und dem Klinikalltag — gepaart mit deutschen Übersetzungen, organisiert nach dem Leitner-System. Wer ehrlich bewertet, kommt schneller voran.
 
-**[Jetzt lernen](https://florianloyns.github.io/pflegelatein/)**
+**[Jetzt lernen](https://florianloyns.com/pflegelatein/)**
 
 ## Lernprinzip
 
