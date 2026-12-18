@@ -1,5 +1,5 @@
 // Service Worker für Offline-Nutzung
-const CACHE = "pflegelatein-v21";
+const CACHE = "pflegelatein-v22";
 const FILES = [
   "./",
   "index.html",
