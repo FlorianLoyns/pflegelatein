@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0d7377">
 
   <title>Pflegelatein: Fachbegriffe-Trainer für die Pflegeausbildung</title>
@@ -23,7 +23,7 @@
   <meta property="og:url" content="https://florianloyns.com/pflegelatein/">
 <meta property="og:title" content="Pflegelatein">
   <meta property="og:description" content="Vokabeltrainer für die Pflegeausbildung — Latein, Griechisch und klinische Begriffe. Karteibox mit Leitner-System.">
-  <meta property="og:image" content="https://florianloyns.com/pflegelatein/og-image.png">
+  <meta property="og:image" content="https://florianloyns.com/pflegelatein/og-image-2.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -1002,7 +1002,35 @@
       40%  { transform: translateX(-50%) translateY(0) scale(1.18); }
       100% { transform: translateX(-50%) translateY(0) scale(1); }
     }
-  </style>
+  
+/* ===== Überarbeitung: Kopf mit App-Symbol, Lesbarkeit, Tippflächen ===== */
+:root { --muted: #566565; }
+@media (prefers-color-scheme: dark) { html:not(.light) { --muted: #93a3a2; } }
+html.dark { --muted: #93a3a2; }
+.brand { gap: 12px; }
+.brand-icon { width: 44px; height: 44px; border-radius: 12px; flex: none; display: block; }
+h1.brand-name { margin: 0; font-size: 20px; line-height: 1.15; }
+.stat-label, .box-num, .goal-slim-label, .welcome-eyebrow { font-size: 12px; }
+.welcome-eyebrow { color: var(--teal-dark); }
+html.dark .welcome-eyebrow { color: #5fc9c4; }
+@media (prefers-color-scheme: dark) { html:not(.light) .welcome-eyebrow { color: #5fc9c4; } }
+.level-xp, .level-meta { opacity: 1; }
+.icon-btn { width: 44px; height: 44px; }
+.footer a { display: inline-block; padding: 15px 8px; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.heat-pill, .card-meta-top, .card-meta-right, .flip-hint, .done-stat-label, .promotion-eyebrow { font-size: 12px; }
+.rate-btn .rate-sub { font-size: 12px; opacity: 1; }
+.flip-hint { opacity: 1; white-space: nowrap; }
+.promotion-eyebrow { opacity: 1; }
+.speaker-btn { width: 44px; height: 44px; }
+.heat-pill, .combo-pill { border-radius: 8px; }
+.rate-hard { color: #b91c1c; } .rate-mid { color: #92400e; } .rate-easy { color: #166534; }
+html.dark .rate-hard { color: #fca5a5; } html.dark .rate-mid { color: #fcd34d; } html.dark .rate-easy { color: #86efac; }
+@media (prefers-color-scheme: dark) { html:not(.light) .rate-hard { color: #fca5a5; } html:not(.light) .rate-mid { color: #fcd34d; } html:not(.light) .rate-easy { color: #86efac; } }
+.swipe-indicator.left { color: #b91c1c; } .swipe-indicator.right { color: #166534; }
+html.dark .swipe-indicator.left { color: #fca5a5; } html.dark .swipe-indicator.right { color: #86efac; }
+@media (prefers-color-scheme: dark) { html:not(.light) .swipe-indicator.left { color: #fca5a5; } html:not(.light) .swipe-indicator.right { color: #86efac; } }
+</style>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -1045,7 +1073,7 @@
   "url": "https://florianloyns.com/"
  },
  "learningResourceType": "Interaktive Übung",
- "image": "https://florianloyns.com/pflegelatein/og-image.png"
+ "image": "https://florianloyns.com/pflegelatein/og-image-2.png"
 }
 </script>
 </head>
@@ -1056,9 +1084,9 @@
     <section id="screen-home" class="screen active">
       <div class="topbar">
         <div class="brand">
-          <div class="brand-mark">P</div>
+          <img class="brand-icon" src="icon.svg" alt="" width="44" height="44">
           <div>
-            <div class="brand-name">Pflegelatein</div>
+            <h1 class="brand-name">Pflegelatein</h1>
             <div class="brand-sub" id="brand-sub-text">Latein → Deutsch</div>
           </div>
         </div>
