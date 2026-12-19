@@ -1033,6 +1033,29 @@ html.dark .swipe-indicator.left { color: #fca5a5; } html.dark .swipe-indicator.r
 .streak, .chip { border-radius: 8px; }
 
 .foot-note { display: block; margin: 0 auto 4px; max-width: 520px; font-size: 12px; line-height: 1.5; }
+
+    /* Angefangene Runde fortsetzen, Fertig-Knopf in den Einstellungen */
+    .resume-drop {
+      display: block; width: 100%; min-height: 44px; margin-top: 4px;
+      background: none; border: none; color: var(--muted);
+      font: inherit; font-size: 13px; font-weight: 600;
+    }
+    .resume-drop:hover, .resume-drop:focus-visible { text-decoration: underline; }
+    .sheet-done {
+      width: 100%; min-height: 48px; margin-top: 14px; padding: 14px;
+      border: none; border-radius: 12px; background: var(--teal); color: #fff;
+      font: inherit; font-size: 15px; font-weight: 700;
+    }
+    .sheet-done:active { transform: scale(.98); }
+    /* Startknopf immer direkt unter der Kopfzeile, ohne Scrollen erreichbar */
+    #screen-home .topbar { order: -4; }
+    #screen-home .welcome-card { order: -3; }
+    #screen-home .start-btn { order: -2; margin-top: 6px; margin-bottom: 14px; }
+    #screen-home.has-resume .start-btn { margin-bottom: 0; }
+    #screen-home .resume-drop { order: -1; margin-bottom: 6px; }
+    #screen-home .footer { margin-top: auto; }
+    /* Einstellungen passen auch auf kleine Bildschirme */
+    .sheet { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
 </style>
 <script type="application/ld+json">
 {
@@ -1176,6 +1199,7 @@ html.dark .swipe-indicator.left { color: #fca5a5; } html.dark .swipe-indicator.r
         <span id="start-btn-label">Heute lernen</span>
         <span class="start-btn-sub" id="start-btn-sub">– Karten in dieser Session</span>
       </button>
+      <button class="resume-drop" id="resume-drop" type="button" style="display:none">Angefangene Runde verwerfen</button>
 
       <div class="footer">
         <span class="foot-note">Zum Lernen. Die Übersetzungen sind knapp gehalten und ersetzen kein Fachwörterbuch.</span>
@@ -1355,6 +1379,8 @@ html.dark .swipe-indicator.left { color: #fca5a5; } html.dark .swipe-indicator.r
     <div class="sheet-link-row">
       <a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener noreferrer">Impressum &amp; Datenschutz</a>
     </div>
+
+    <button class="sheet-done" id="btn-settings-done" type="button">Fertig</button>
   </div>
 
   <!-- Custom Confirm Dialog -->
@@ -1775,6 +1801,16 @@ html.dark .swipe-indicator.left { color: #fca5a5; } html.dark .swipe-indicator.r
       sub.textContent = sess.length + " Karten in dieser Session";
       startBtn.disabled = false;
     }
+    // Angefangene Runde von heute: derselbe Knopf führt zurück in die Runde
+    const offen = loadSavedSession();
+    const drop = document.getElementById("resume-drop");
+    if (offen) {
+      label.textContent = "Weiter, wo du aufgehört hast";
+      sub.textContent = "Noch " + (offen.cards.length - offen.idx) + " von " + offen.cards.length + " Karten";
+      startBtn.disabled = false;
+    }
+    if (drop) drop.style.display = offen ? "block" : "none";
+    document.getElementById("screen-home").classList.toggle("has-resume", !!offen);
 
     // Heatmap der letzten 30 Tage
     renderHeatmap();
@@ -1801,8 +1837,42 @@ html.dark .swipe-indicator.left { color: #fca5a5; } html.dark .swipe-indicator.r
   let currentFlipped = false;
   let canRate = false;
 
+  // ---- Angefangene Runde merken (falls die App zwischendurch geschlossen wird) ----
+  const SESSION_KEY = "pflegelatein-session";
+  function clearSavedSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+  function saveSession() {
+    if (!session || sessionIdx <= 0 || sessionIdx >= session.length) { clearSavedSession(); return; }
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        day: todayKey(), terms: session.map(c => c[0]), idx: sessionIdx, results: sessionResults, combo: comboCount
+      }));
+    } catch (e) {}
+  }
+  function loadSavedSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const r = JSON.parse(raw);
+      if (!r || r.day !== todayKey() || !Array.isArray(r.terms)) { clearSavedSession(); return null; }
+      const byTerm = new Map(VOCAB.map(v => [v[0], v]));
+      const done = r.terms.slice(0, r.idx).length;
+      const cards = r.terms.map(t => byTerm.get(t)).filter(Boolean);
+      if (cards.length !== r.terms.length || done >= cards.length) { clearSavedSession(); return null; }
+      return { cards: cards, idx: done, results: r.results || { easy: 0, mid: 0, hard: 0, xpStart: state.stats.xp || 0, levelStart: levelForXp(state.stats.xp || 0) }, combo: r.combo || 0 };
+    } catch (e) { clearSavedSession(); return null; }
+  }
+  function resumeSession() {
+    const r = loadSavedSession();
+    if (!r) { startSession(); return; }
+    session = r.cards; sessionIdx = r.idx; sessionResults = r.results; comboCount = r.combo;
+    if (comboPill) comboPill.classList.remove("shown", "bump");
+    showScreen("review");
+    renderCard();
+  }
+
   // ---- Rendering: REVIEW ----
   function startSession() {
+    clearSavedSession();
     session = buildSession();
     if (!session.length) return;
     sessionIdx = 0;
@@ -1977,6 +2047,7 @@ html.dark .swipe-indicator.left { color: #fca5a5; } html.dark .swipe-indicator.r
     saveState();
 
     sessionIdx++;
+    saveSession();
     setTimeout(renderCard, 280);
   }
 
@@ -2000,6 +2071,7 @@ html.dark .swipe-indicator.left { color: #fca5a5; } html.dark .swipe-indicator.r
   }
 
   function finishSession() {
+    clearSavedSession();
     if (sessionIdx > 0) {
       updateStreakOnSession();
       saveState();
@@ -2100,7 +2172,9 @@ html.dark .swipe-indicator.left { color: #fca5a5; } html.dark .swipe-indicator.r
   }
 
   // ---- Event wiring ----
-  document.getElementById("btn-start").addEventListener("click", startSession);
+  document.getElementById("btn-start").addEventListener("click", () => { if (loadSavedSession()) resumeSession(); else startSession(); });
+  document.getElementById("resume-drop").addEventListener("click", () => { clearSavedSession(); renderHome(); });
+  document.getElementById("btn-settings-done").addEventListener("click", closeSettings);
   document.getElementById("btn-quit").addEventListener("click", quitSession);
   document.getElementById("btn-home").addEventListener("click", () => { showScreen("home"); renderHome(); });
   document.getElementById("btn-continue").addEventListener("click", () => { startSession(); });
@@ -2203,6 +2277,7 @@ html.dark .swipe-indicator.left { color: #fca5a5; } html.dark .swipe-indicator.r
     document.getElementById("dialog-overlay").classList.remove("open");
     state = defaultState();
     saveState();
+    clearSavedSession();
     closeSettings();
     renderHome();
   });
