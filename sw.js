@@ -1,11 +1,10 @@
 // Service Worker für Offline-Nutzung
-const CACHE = "pflegelatein-v25";
+const CACHE = "pflegelatein-v26";
 const FILES = [
   "./",
   "index.html",
   "manifest.json",
   "icon.svg",
-  "og-image.png",
   "icons/icon-72.png",
   "icons/icon-96.png",
   "icons/icon-128.png",
