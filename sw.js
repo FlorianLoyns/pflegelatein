@@ -1,5 +1,5 @@
 // Service Worker für Offline-Nutzung
-const CACHE = "pflegelatein-v28";
+const CACHE = "pflegelatein-v29";
 const FILES = [
   "./",
   "index.html",
@@ -26,7 +26,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith("pflegelatein-v") && k !== CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
